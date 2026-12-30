@@ -565,6 +565,22 @@ async def process(bot: Bot, status: Message, chat_id: int, url: str, mode: str, 
                     return
                 await status.edit_text(f"{E_UL} در حال ارسال...")
                 safe_name = re.sub(r'[\\/:*?"<>|]+', "_", meta["title"])[:48] or "media"
+                if meta.get("cover"):
+                    try:
+                        lines = [f"🎵 <b>{html_lib.escape(meta['title'])}</b>"]
+                        if meta.get("artist"):
+                            lines.append(f"🎤 <b>هنرمند:</b> {html_lib.escape(meta['artist'])}")
+                        if meta.get("duration"):
+                            dm, ds = divmod(int(meta["duration"]), 60)
+                            lines.append(f"⏱ <b>مدت:</b> {dm:02d}:{ds:02d}")
+                        await bot.send_photo(
+                            chat_id,
+                            URLInputFile(meta["cover"], filename="cover.jpg"),
+                            caption="\n".join(lines),
+                            reply_to_message_id=reply_to_message_id,
+                        )
+                    except Exception as e:
+                        log.debug("send cover photo failed: %s", e)
                 if not meta.get("need_ffmpeg_mp3") and not meta.get("audio_url"):
                     try:
                         if meta["kind"] == "audio":
