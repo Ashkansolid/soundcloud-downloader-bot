@@ -1,0 +1,17 @@
+[Unit]
+Description=SoundCloud Downloader Bot & Mini App
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/soundcloud-dl
+ExecStart=/root/soundcloud-dl/venv/bin/python -u /root/soundcloud-dl/bot.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
